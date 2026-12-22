@@ -2,17 +2,23 @@
 @font-face { font-family: Caveat; font-weight: 500; src: url(../fonts/caveat-500.woff2) format("woff2"); font-display: swap; }
 @font-face { font-family: Caveat; font-weight: 700; src: url(../fonts/caveat-700.woff2) format("woff2"); font-display: swap; }
 
-/* The palette is taken from the paper cards: white stock, tan to gold land, black print, blue ballpoint. */
+/* The palette is taken from a champagne bottle: gold foil, near-black green glass, white label, red seal. */
 :root {
   color-scheme: light;
   --paper: #fff;
-  --gold: #dba514;
-  --gold-deep: #7a5800;
-  --gold-pale: #fbf1d3;
-  --tan: #bd9d62;
-  --print: #1d1b17;
-  --ink: #263a94;
-  --visited: #1f8a3b;
+  --cream: #f4ecdd;
+  --gold: #b88d52;
+  --gold-deep: #7a4d14;
+  --gold-light: #f3daaf;
+  --gold-pale: #f8efdc;
+  --print: #0d100c;
+  --glass: #070b06;
+  --seal: #a81410;
+  --visited: #1c7a3a;
+  --foil: linear-gradient(100deg, #9e713a, #e4c89d 18%, #fef3d9 30%, #c69a58 48%, #a87838 60%, #f3daaf 78%, #b88d52);
+  /* Without the darkest tones of the foil, so every letter stays readable */
+  --foil-text: linear-gradient(100deg, #d5b07a, #fef3d9 22%, #dfbd86 42%, #c9a066 52%, #fbeccb 72%, #d5b07a);
+  --bottle: linear-gradient(100deg, #010201, #0a1f05 22%, #061204 50%, #1b211c 74%, #3a4240 82%, #0e140c 90%, #020302);
   --printed: Satisfy, "Segoe Script", cursive;
   --written: Caveat, "Segoe Print", cursive;
 }
@@ -28,27 +34,26 @@ body {
 h1 { margin: 0; font: 400 clamp(30px, 4vw, 46px)/1.1 var(--printed); text-wrap: balance; }
 p { margin: 0; }
 button, input { font: inherit; color: inherit; }
-button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1.5px solid var(--print); border-radius: 22px; background: var(--paper); cursor: pointer; }
+button { min-height: 44px; min-width: 44px; padding: 0 14px; border: 1.5px solid var(--gold); border-radius: 22px; background: var(--paper); cursor: pointer; }
 button:hover { background: var(--gold-pale); }
-:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+:focus-visible { outline: 3px solid var(--print); outline-offset: 2px; }
 .loading { padding: 20vh 16px; text-align: center; }
 main { flex: 1; min-height: 0; position: relative; }
 
 /* Map */
 .world { display: block; width: 100%; height: 100%; user-select: none; cursor: grab; }
 .world:active { cursor: grabbing; }
-.land-west { stop-color: var(--tan); }
-.land-east { stop-color: var(--gold); }
+.land-edge { fill: #5c3408; }
 .route { fill: none; stroke: var(--print); stroke-width: 1.3; stroke-dasharray: 1 3; stroke-linecap: round; vector-effect: non-scaling-stroke; pointer-events: none; }
 .plane { fill: var(--print); cursor: pointer; }
-.plane-shadow { fill: #4a3500; opacity: .22; pointer-events: none; }
+.plane-shadow { fill: #2a1600; opacity: .22; pointer-events: none; }
 .heart { cursor: pointer; outline: none; }
-.heart path { fill: var(--ink); stroke: #fff; stroke-width: 1.4; }
+.heart path { fill: var(--print); stroke: #fff; stroke-width: 1.4; }
 /* Before the selected state, which should win */
 .heart.visited path, .heart.partly-visited .heart-behind { fill: var(--visited); }
 .heart-front { transition: transform .15s; }
-.heart:hover .heart-front, .heart.selected .heart-front, .heart.visited:hover .heart-front { fill: #c2182f; transform: scale(1.25); }
-.heart:focus-visible .heart-target { stroke: var(--ink); stroke-width: 2; }
+.heart:hover .heart-front, .heart.selected .heart-front, .heart.visited:hover .heart-front { fill: var(--seal); transform: scale(1.25); }
+.heart:focus-visible .heart-target { stroke: var(--print); stroke-width: 2; }
 .heart-target { fill: transparent; }
 .heart text { fill: #fff; font: 700 11px var(--written); text-anchor: middle; pointer-events: none; }
 .stage { position: relative; height: 100%; overflow: hidden; background: var(--paper); }
@@ -60,20 +65,20 @@ main { flex: 1; min-height: 0; position: relative; }
 
 /* Notes */
 .note { display: flex; flex-direction: column; }
-.note-place { font: 400 21px/1.25 var(--printed); }
-.note-must { color: var(--ink); font-size: 23px; line-height: 1.15; }
+.note-place { font: 400 21px/1.25 var(--printed); color: var(--gold-deep); }
+.note-must { color: var(--print); font-size: 23px; line-height: 1.15; }
 .note-guest { font-size: 19px; }
 .note-visited { margin-left: 8px; color: var(--visited); }
 .note-visited .line-icon { width: 22px; vertical-align: -4px; stroke-width: 3.4; }
 .tip { display: flex; flex-direction: column; }
 .tip + .tip { margin-top: 7px; }
 .note-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
-.note-count { flex: none; display: flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 700; }
+.note-count { flex: none; display: flex; align-items: center; gap: 4px; color: var(--print); font-weight: 700; }
 .heart-icon { width: 18px; fill: currentColor; }
 .tooltip {
   position: absolute; z-index: 2; width: max-content; max-width: min(320px, calc(100% - 20px)); padding: 12px 16px;
   display: grid; gap: 10px 22px; pointer-events: none;
-  background: var(--paper); border: 1px solid var(--print); box-shadow: 0 6px 18px #4a350038;
+  background: var(--paper); border: 1.5px solid var(--gold); box-shadow: 0 6px 18px #4a350038;
   animation: note-appear .18s ease-out;
 }
 @keyframes note-appear { from { opacity: 0; transform: translateY(6px) rotate(-1deg); } }
@@ -86,33 +91,33 @@ main { flex: 1; min-height: 0; position: relative; }
 main { display: grid; grid-template: "stage header" auto "stage panel" minmax(0, 1fr) / minmax(0, 1fr) 370px; }
 .stage { grid-area: stage; }
 .site-nav, .site-header .heart-icon { display: none; }
-.site-header { grid-area: header; padding: 20px 20px 12px; background: var(--gold); }
-.site-header h1 { font-size: 34px; }
+.site-header { grid-area: header; padding: 20px 20px 12px; background: var(--glass); color: var(--gold-light); border-top: 7px solid; border-image: var(--foil) 1; }
+.site-header h1 { padding-bottom: 4px; font-size: 34px; background: var(--foil-text); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .site-header p { margin-top: 4px; }
-.guest-panel { grid-area: panel; display: flex; flex-direction: column; gap: 10px; background: var(--gold); }
-.guest-search { flex: none; height: 46px; margin: 0 20px; padding: 0 16px; border: 1.5px solid var(--print); border-radius: 23px; background: var(--paper); }
-.no-results { padding: 8px 20px; }
+.guest-panel { grid-area: panel; display: flex; flex-direction: column; gap: 10px; background: var(--glass); }
+.guest-search { flex: none; height: 46px; margin: 0 20px; padding: 0 16px; border: 1.5px solid var(--gold); border-radius: 23px; background: var(--paper); }
+.no-results { padding: 8px 20px; color: var(--gold-light); }
 .guest-list { flex: 1; min-height: 0; margin: 0; padding: 4px 20px 24px; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 10px; }
-.guest-list .note { flex: none; padding: 12px 16px; background: var(--paper); cursor: pointer; box-shadow: 0 2px 5px #5a400040; transition: transform .2s, box-shadow .2s; }
-.guest-list .note.selected { box-shadow: 0 0 0 3px var(--print); }
+.guest-list .note { flex: none; padding: 12px 16px; background: var(--paper); border: 1px solid #d5b686; cursor: pointer; box-shadow: 0 2px 5px #5a400040; transition: transform .2s, box-shadow .2s; }
+.guest-list .note.selected { box-shadow: 0 0 0 3px var(--seal); }
 @media (hover: hover) { .guest-list .note:hover { transform: rotate(-.6deg) translateY(-1px); } }
 
-/* Phones get one scrolling page: gold opening, map on its own card, then all places */
+/* Phones get one scrolling page: dark opening, map on its own card, then all places */
 @media (max-width: 760px) {
   html { scroll-behavior: smooth; }
   html, body { height: auto; }
-  body { background: var(--gold-pale); }
+  body { background: var(--cream); }
   main { display: block; }
-  .site-nav { position: sticky; top: 0; z-index: 3; display: flex; justify-content: center; gap: 8px; background: var(--print); color: #fff; }
+  .site-nav { position: sticky; top: 0; z-index: 3; display: flex; justify-content: center; gap: 8px; border-bottom: 2px solid var(--gold); background: var(--print); color: #fff; }
   .site-nav a { display: flex; align-items: center; min-height: 48px; padding: 0 18px; color: inherit; text-decoration: none; }
   .site-nav a:focus-visible { outline-color: var(--gold); outline-offset: -4px; }
 
-  .site-header { padding: 30px 20px 84px; text-align: center; }
-  .site-header .heart-icon { display: block; width: 44px; margin: 0 auto 6px; color: var(--ink); }
+  .site-header { padding: 30px 20px 84px; border-top: 0; background: var(--bottle); text-align: center; }
+  .site-header .heart-icon { display: block; width: 44px; margin: 0 auto 6px; color: var(--seal); }
   .site-header h1 { font-size: 38px; }
   .site-header p { margin-top: 8px; }
 
-  /* Overlaps the gold opening like a card lying on top of it */
+  /* Overlaps the dark opening like a card lying on top of it */
   .stage { z-index: 1; height: auto; margin: -66px 12px 0; box-shadow: 0 8px 22px #5a400045; scroll-margin-top: 60px; }
   .world { height: auto; aspect-ratio: 2 / 1; }
   .map-tools { position: static; display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 14px 12px; }
@@ -121,10 +126,13 @@ main { display: grid; grid-template: "stage header" auto "stage panel" minmax(0,
 
   .guest-panel { padding-top: 18px; background: none; scroll-margin-top: 48px; }
   .guest-search { margin: 0 12px; }
+  .no-results { color: var(--print); }
   .guest-list { padding: 4px 12px calc(32px + env(safe-area-inset-bottom)); overflow: visible; }
   .guest-list .note { scroll-margin: 60px 0 14px; }
   /* The map is small here, so its notes move to the top of the list instead of covering it. */
   .tooltip { display: none; }
   .guest-list .from-map { order: -1; }
 }
+/* No room for the hint next to the buttons */
+@media (max-width: 359px) { .map-tools { justify-content: center; } .map-hint { display: none; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }

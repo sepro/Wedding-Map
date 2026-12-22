@@ -28,14 +28,16 @@ export function createMap(container, { places, land, onSelect, onClear }) {
     .attr('class', 'world').attr('viewBox', `0 0 ${WIDTH} ${HEIGHT}`)
     .attr('role', 'group').attr('aria-label', 'World map with honeymoon suggestions');
 
-  const goldId = 'land-gold';
-  const gradient = svg.append('defs').append('linearGradient')
-    .attr('id', goldId).attr('gradientUnits', 'userSpaceOnUse').attr('x1', 150).attr('x2', 850);
-  gradient.append('stop').attr('class', 'land-west').attr('offset', '15%');
-  gradient.append('stop').attr('class', 'land-east').attr('offset', '75%');
+  const foilId = 'gold-foil';
+  svg.append('defs').append('pattern')
+    .attr('id', foilId).attr('patternUnits', 'userSpaceOnUse').attr('width', WIDTH).attr('height', HEIGHT)
+    .append('image').attr('href', 'images/gold-land.jpg').attr('width', WIDTH).attr('height', HEIGHT);
 
   const world = svg.append('g');
-  world.append('path').attr('class', 'land').attr('fill', `url(#${goldId})`).attr('d', d3.geoPath(projection)(land));
+  const outline = d3.geoPath(projection)(land);
+  // A darker copy, slightly shifted, gives the foil a raised edge.
+  world.append('path').attr('class', 'land-edge').attr('d', outline).attr('transform', 'translate(.7,1)');
+  world.append('path').attr('class', 'land').attr('fill', `url(#${foilId})`).attr('d', outline);
   createFlight(world, projection, { onFly: beatHeartsBelow });
   const heartLayer = world.append('g');
 

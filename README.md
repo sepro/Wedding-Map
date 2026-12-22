@@ -11,7 +11,7 @@ An interactive world map of the honeymoon suggestions our wedding guests wrote o
 The number on a heart is how many cards recommended that place. Suggestions with the same `place` and `country` are
 combined, so spell those the same way.
 
-`docs/images/` holds the favicon and the image shown when someone shares the link. That image and the descriptions in
+`docs/images/` holds the gold foil texture of the map, the favicon and the image shown when someone shares the link. That image and the descriptions in
 `docs/index.html` mention 30 places, update them when that number changes.
 
 Set `visited` to `true` to give a place a green checkmark and a green heart.
