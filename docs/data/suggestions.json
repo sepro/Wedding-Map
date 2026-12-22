@@ -33,10 +33,9 @@
   {"id": 32, "photo": 3, "card": 7, "suggestedBy": ["Anna"], "country": "Indonesia", "place": "Bali", "mustSee": null, "coordinates": {"lat": -8.4, "lon": 115.2}},
   {"id": 33, "photo": 3, "card": 8, "suggestedBy": ["Marek"], "country": "Portugal", "place": "Azores", "mustSee": null, "coordinates": {"lat": 37.78, "lon": -25.5}},
   {"id": 34, "photo": 3, "card": 9, "suggestedBy": ["Paul"], "country": "French Southern Territories", "place": "Kerguelen Islands", "mustSee": "Nature, whales", "coordinates": {"lat": -49.35, "lon": 69.35}},
-  {"id": 35, "photo": 3, "card": 10, "suggestedBy": ["Miro"], "country": "Poland", "place": "Wiórkowo", "mustSee": "City center", "coordinates": null},
-  {"id": 36, "photo": 3, "card": 11, "suggestedBy": ["Magdalena"], "country": "Australia", "place": "Great Barrier Reef", "mustSee": null, "coordinates": {"lat": -18.3, "lon": 147.7}},
-  {"id": 37, "photo": 3, "card": 12, "suggestedBy": ["Aunt Anne"], "country": "France", "place": "Alsace", "mustSee": "Hike the GR trails, wine!", "coordinates": {"lat": 48.25, "lon": 7.4}},
-  {"id": 38, "photo": 3, "card": 13, "suggestedBy": ["Aunt Iwona"], "country": "Mauritius", "place": null, "mustSee": null, "coordinates": {"lat": -20.3, "lon": 57.6}},
-  {"id": 39, "photo": 3, "card": 13, "suggestedBy": ["Aunt Iwona"], "country": "Tanzania", "place": "Zanzibar", "mustSee": null, "coordinates": {"lat": -6.1, "lon": 39.3}},
-  {"id": 40, "photo": 3, "card": 14, "suggestedBy": ["Jagoda", "Stefan"], "country": "Spain", "place": "Mallorca", "mustSee": "Hiking trip!", "coordinates": {"lat": 39.6, "lon": 2.95}}
+  {"id": 35, "photo": 3, "card": 11, "suggestedBy": ["Magdalena"], "country": "Australia", "place": "Great Barrier Reef", "mustSee": null, "coordinates": {"lat": -18.3, "lon": 147.7}},
+  {"id": 36, "photo": 3, "card": 12, "suggestedBy": ["Anne"], "country": "France", "place": "Alsace", "mustSee": "Hike the GR trails, wine!", "coordinates": {"lat": 48.25, "lon": 7.4}},
+  {"id": 37, "photo": 3, "card": 13, "suggestedBy": ["Iwona"], "country": "Mauritius", "place": null, "mustSee": null, "coordinates": {"lat": -20.3, "lon": 57.6}},
+  {"id": 38, "photo": 3, "card": 13, "suggestedBy": ["Iwona"], "country": "Tanzania", "place": "Zanzibar", "mustSee": null, "coordinates": {"lat": -6.1, "lon": 39.3}},
+  {"id": 39, "photo": 3, "card": 14, "suggestedBy": ["Jagoda", "Stefan"], "country": "Spain", "place": "Mallorca", "mustSee": "Hiking trip!", "coordinates": {"lat": 39.6, "lon": 2.95}}
 ]

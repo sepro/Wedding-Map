@@ -22,16 +22,6 @@ export async function loadLand() {
   return { type: 'MultiPolygon', coordinates: inhabited };
 }
 
-export const isOnMap = (suggestion) => suggestion.coordinates !== null;
-
 export const destinationOf = ({ place, country }) => [place, country].filter(Boolean).join(', ');
 
 export const guestsOf = ({ suggestedBy }) => suggestedBy.join(' & ');
-
-export function groupByLocation(suggestions) {
-  const groups = d3.group(
-    suggestions.filter(isOnMap),
-    ({ coordinates }) => `${coordinates.lat},${coordinates.lon}`,
-  );
-  return [...groups.values()];
-}

@@ -5,34 +5,28 @@ const HEIGHT = 500;
 const MAX_ZOOM = 14;
 // Hearts closer together than this (in screen pixels) are hard to hit separately.
 const MERGE_DISTANCE = 24;
-// Keeps the parked plane visible above the heart it has reached.
-const PLANE_CLEARANCE = 38;
 const COMFORTABLE_TARGET_RADIUS = 20;
 const HEART = 'M0,8 C-13,-1 -9,-11 -4,-10 C-1.5,-9.6 0,-7 0,-5.5 C0,-7 1.5,-9.6 4,-10 C9,-11 13,-1 0,8Z';
 const PLANE =
   'M14,0 C14,-1.6 11,-2 8,-2 L4,-2 L-2,-13 L-4.5,-13 L-1.5,-2 L-8,-1.7 L-11,-5.5 L-13,-5.5 L-11.5,0 ' +
   'L-13,5.5 L-11,5.5 L-8,1.7 L-1.5,2 L-4.5,13 L-2,13 L4,2 L8,2 C11,2 14,1.6 14,0Z';
 
-export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-let mapCount = 0;
+const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Draws the world with a heart per destination.
  * onSelect receives the suggestions under a heart plus the heart's node, onClear fires when the pointer leaves.
  */
-export function createMap(container, { suggestions, land, onSelect, onClear = () => {}, showCardFlight = true }) {
+export function createMap(container, { suggestions, land, onSelect, onClear }) {
   const projection = d3.geoNaturalEarth1().fitExtent([[12, 12], [WIDTH - 12, HEIGHT - 12]], land);
   const project = ({ lat, lon }) => projection([lon, lat]);
-  const places = suggestions
-    .filter(({ coordinates }) => coordinates)
-    .map((suggestion) => ({ suggestion, point: project(suggestion.coordinates) }));
+  const places = suggestions.map((suggestion) => ({ suggestion, point: project(suggestion.coordinates) }));
 
   const svg = d3.select(container).append('svg')
     .attr('class', 'world').attr('viewBox', `0 0 ${WIDTH} ${HEIGHT}`)
     .attr('role', 'group').attr('aria-label', 'World map with honeymoon suggestions');
 
-  const goldId = `land-gold-${(mapCount += 1)}`;
+  const goldId = 'land-gold';
   const gradient = svg.append('defs').append('linearGradient')
     .attr('id', goldId).attr('gradientUnits', 'userSpaceOnUse').attr('x1', 150).attr('x2', 850);
   gradient.append('stop').attr('class', 'land-west').attr('offset', '15%');
@@ -40,8 +34,7 @@ export function createMap(container, { suggestions, land, onSelect, onClear = ()
 
   const world = svg.append('g');
   world.append('path').attr('class', 'land').attr('fill', `url(#${goldId})`).attr('d', d3.geoPath(projection)(land));
-  if (showCardFlight) drawCardFlight(world, projection);
-  const overlay = world.append('g');
+  drawCardFlight(world, projection);
   const heartLayer = world.append('g');
 
   let transform = d3.zoomIdentity;
@@ -103,9 +96,6 @@ export function createMap(container, { suggestions, land, onSelect, onClear = ()
       })
       .attr('transform', (cluster) => `translate(${cluster.x},${cluster.y}) scale(${unit * heartScale(cluster)})`);
     hearts.select('.heart-target').attr('r', (cluster) => cluster.targetRadius / heartScale(cluster));
-    overlay.selectAll('.constant-size').attr('transform', function keepSize() {
-      return `${this.dataset.at} scale(${unit})`;
-    });
     markSelected();
   }
 
@@ -137,8 +127,9 @@ export function createMap(container, { suggestions, land, onSelect, onClear = ()
   const zoom = d3.zoom().scaleExtent([1, MAX_ZOOM]).translateExtent([[0, 0], [WIDTH, HEIGHT]])
     // One finger scrolls the page until someone zooms in, otherwise phones get stuck on the map.
     .filter((event) => !event.button && !(event.type === 'touchstart' && event.touches.length < 2 && transform.k === 1))
-    .on('start', (event) => event.sourceEvent && onClear())
     .on('zoom', (event) => {
+      // Clearing on 'start' would deselect a heart on mouse down, before its click arrives.
+      if (event.sourceEvent) onClear();
       transform = event.transform;
       world.attr('transform', transform);
       svg.style('touch-action', transform.k === 1 ? 'pan-y' : 'none');
@@ -155,21 +146,14 @@ export function createMap(container, { suggestions, land, onSelect, onClear = ()
     animated(duration).call(zoom.transform, target);
   }
 
-  const resizeObserver = new ResizeObserver(drawHearts);
-  resizeObserver.observe(container);
+  new ResizeObserver(drawHearts).observe(container);
   drawHearts();
 
   return {
-    svg,
-    overlay,
-    project,
-    drawHearts,
     highlight,
-    flyTo,
     heartFor: (id) => hearts.filter(({ members }) => members.some((member) => member.id === id)).node(),
     zoomBy: (factor) => animated(300).call(zoom.scaleBy, factor),
     reset: () => animated(500).call(zoom.transform, d3.zoomIdentity),
-    destroy: () => { svg.interrupt(); resizeObserver.disconnect(); },
   };
 }
 
@@ -192,15 +176,4 @@ function drawCardFlight(world, projection) {
   world.append('path').attr('class', 'route').attr('d', route);
   const [x, y] = projection([31, 60.5]);
   world.append('path').attr('class', 'plane').attr('d', PLANE).attr('transform', `translate(${x},${y}) rotate(-6) scale(1.1)`);
-}
-
-export function addPlane(overlay) {
-  const holder = overlay.append('g').attr('class', 'constant-size');
-  const plane = holder.append('path').attr('class', 'plane').attr('d', PLANE);
-  return {
-    moveTo([x, y], angle) {
-      holder.node().dataset.at = `translate(${x},${y})`;
-      plane.attr('transform', `translate(0,${-PLANE_CLEARANCE}) rotate(${angle}) scale(1.7)`);
-    },
-  };
 }

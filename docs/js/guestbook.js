@@ -1,7 +1,7 @@
-import { destinationOf, isOnMap } from '../data.js';
-import { element, noteContent } from '../dom.js';
-import { createMap } from '../map.js';
-import { createTooltip, zoomControls } from '../controls.js';
+import { destinationOf } from './data.js';
+import { element, noteContent } from './dom.js';
+import { createMap } from './map.js';
+import { createTooltip, zoomControls } from './controls.js';
 
 /** Map and a readable list of all cards side by side, linked in both directions. */
 export function mountGuestbook(site, { suggestions, land }) {
@@ -23,7 +23,7 @@ export function mountGuestbook(site, { suggestions, land }) {
     onSelect(members, heart, canZoom) {
       tooltip.show(members, heart, canZoom);
       markRows(members, true);
-      scrollListTo(rows.get(members[0].id));
+      scrollListTo(members);
     },
     onClear: clear,
   });
@@ -41,15 +41,15 @@ export function mountGuestbook(site, { suggestions, land }) {
       row.classList.toggle('from-map', fromMap && ids.has(id));
     });
   }
-  function scrollListTo(row) {
+  function scrollListTo(members) {
+    const top = Math.min(...members.map(({ id }) => rows.get(id).offsetTop));
     // scrollIntoView would also move the whole page on phones, where the list sits below the map.
-    list.scrollTo({ top: row.offsetTop - list.offsetTop - 12, behavior: 'smooth' });
+    list.scrollTo({ top: top - list.offsetTop - 12, behavior: 'smooth' });
   }
   function showOnMap(suggestion) {
     markRows([suggestion]);
     map.highlight([suggestion]);
-    if (isOnMap(suggestion)) tooltip.show([suggestion], map.heartFor(suggestion.id), false);
-    else tooltip.hide();
+    tooltip.show([suggestion], map.heartFor(suggestion.id), false);
   }
 
   const rows = new Map(
@@ -58,7 +58,6 @@ export function mountGuestbook(site, { suggestions, land }) {
       .map((suggestion) => {
         const row = element('li', 'note', ...noteContent(suggestion));
         row.tabIndex = 0;
-        if (!isOnMap(suggestion)) row.append(element('span', 'note-missing', 'Not found on the map yet'));
         row.addEventListener('pointerenter', (event) => event.pointerType === 'mouse' && showOnMap(suggestion));
         row.addEventListener('pointerleave', (event) => event.pointerType === 'mouse' && clear());
         row.addEventListener('focus', () => showOnMap(suggestion));
@@ -72,5 +71,4 @@ export function mountGuestbook(site, { suggestions, land }) {
     const wanted = search.value.trim().toLowerCase();
     rows.forEach((row) => { row.hidden = !row.textContent.toLowerCase().includes(wanted); });
   });
-  return map.destroy;
 }

@@ -1,4 +1,4 @@
-import { destinationOf, guestsOf, isOnMap } from './data.js';
+import { destinationOf, guestsOf } from './data.js';
 
 export function element(tag, className = '', ...children) {
   const node = document.createElement(tag);
@@ -22,12 +22,4 @@ export function noteContent(suggestion) {
   const guests = guestsOf(suggestion);
   if (guests) parts.push(element('span', 'note-guest', `Suggested by ${guests}`));
   return parts;
-}
-
-export function unlocatedNote(suggestions) {
-  const lines = suggestions.filter((suggestion) => !isOnMap(suggestion)).map((suggestion) => {
-    const details = [guestsOf(suggestion), suggestion.mustSee].filter(Boolean).join(': ');
-    return `${destinationOf(suggestion)} (${details})`;
-  });
-  return element('p', 'unlocated', lines.length ? `Still looking for ${lines.join(', ')}` : '');
 }

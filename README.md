@@ -4,7 +4,7 @@ An interactive world map of the honeymoon suggestions our wedding guests wrote o
 
 - `docs/`: the website, plain HTML, CSS and JavaScript without a build step
 - `docs/data/suggestions.json`: all suggestions, this is the only file to edit when a detail changes
-- `docs/js/layouts/`: one file per layout option
+- `docs/js/guestbook.js`: the page itself, a map linked to the list of suggestions
 - `data/card-photos/`: photos of the cards, with surnames covered
 
 ## Run locally
@@ -18,8 +18,8 @@ Then open http://localhost:8000.
 ## Data format
 
 One record per suggested destination; a card with two destinations has two records with the same `photo` and `card`.
-Lines a guest left empty are `null` (or `[]` for names). `coordinates` is `null` when a place could not be located.
-Coordinates mark the approximate middle of a country, island or region.
+Lines a guest left empty are `null` (or `[]` for names).
+`coordinates` mark the approximate middle of a country, island or region.
 
 ## Publish
 

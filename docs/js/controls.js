@@ -23,8 +23,6 @@ export function createTooltip(host) {
       );
       if (canZoom) tooltip.append(element('p', 'tooltip-hint', 'Click the heart to zoom in'));
       tooltip.classList.toggle('many', suggestions.length > 3);
-      // Zooming in splits the group, so small screens can leave the details for the next step.
-      tooltip.classList.toggle('crowded', canZoom && suggestions.length > 4);
       tooltip.hidden = false;
       placeBeside(tooltip, heart, host);
     },
