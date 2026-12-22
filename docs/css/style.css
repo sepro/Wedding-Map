@@ -42,20 +42,27 @@ main { flex: 1; min-height: 0; position: relative; }
 .plane { fill: var(--print); cursor: pointer; }
 .plane-shadow { fill: #4a3500; opacity: .22; pointer-events: none; }
 .heart { cursor: pointer; outline: none; }
-.heart path { fill: var(--ink); stroke: #fff; stroke-width: 1.4; transition: transform .15s; }
-.heart:hover path, .heart.selected path { fill: #c2182f; transform: scale(1.25); }
+.heart path { fill: var(--ink); stroke: #fff; stroke-width: 1.4; }
+.heart-front { transition: transform .15s; }
+.heart:hover .heart-front, .heart.selected .heart-front { fill: #c2182f; transform: scale(1.25); }
 .heart:focus-visible .heart-target { stroke: var(--ink); stroke-width: 2; }
 .heart-target { fill: transparent; }
 .heart text { fill: #fff; font: 700 11px var(--written); text-anchor: middle; pointer-events: none; }
-.stage { position: relative; height: 100%; overflow: hidden; }
+.stage { position: relative; height: 100%; overflow: hidden; background: var(--paper); }
 .zoom-controls { display: flex; gap: 6px; }
-.stage > .zoom-controls { position: absolute; right: 16px; bottom: 16px; }
+.map-tools { position: absolute; right: 16px; bottom: 16px; }
+.map-hint { display: none; }
 
 /* Notes */
 .note { display: flex; flex-direction: column; }
 .note-place { font: 400 21px/1.25 var(--printed); }
 .note-must { color: var(--ink); font-size: 23px; line-height: 1.15; }
 .note-guest { font-size: 19px; }
+.tip { display: flex; flex-direction: column; }
+.tip + .tip { margin-top: 7px; }
+.note-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }
+.note-count { flex: none; display: flex; align-items: center; gap: 4px; color: var(--ink); font-weight: 700; }
+.heart-icon { width: 18px; fill: currentColor; }
 .tooltip {
   position: absolute; z-index: 2; width: max-content; max-width: min(320px, calc(100% - 20px)); padding: 12px 16px;
   display: grid; gap: 10px 22px; pointer-events: none;
@@ -68,20 +75,47 @@ main { flex: 1; min-height: 0; position: relative; }
 .tooltip.many .note { border-top: 0; padding-top: 0; }
 .tooltip-hint { grid-column: 1 / -1; font-size: 18px; color: var(--gold-deep); }
 
-/* Guest book */
-main { display: grid; grid-template-columns: minmax(0, 1fr) 370px; }
-.guest-panel { display: flex; flex-direction: column; gap: 12px; height: 100%; min-height: 0; padding: 20px 0 0 20px; background: var(--gold); }
-.guest-panel h1 { font-size: 34px; padding-right: 20px; }
-.guest-search { height: 46px; margin-right: 20px; padding: 0 16px; border: 1.5px solid var(--print); border-radius: 23px; background: var(--paper); }
-.guest-list { flex: 1; min-height: 0; margin: 0; padding: 4px 20px 24px 4px; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 10px; }
+/* Page */
+main { display: grid; grid-template: "stage header" auto "stage panel" minmax(0, 1fr) / minmax(0, 1fr) 370px; }
+.stage { grid-area: stage; }
+.site-nav, .site-header .heart-icon { display: none; }
+.site-header { grid-area: header; padding: 20px 20px 12px; background: var(--gold); }
+.site-header h1 { font-size: 34px; }
+.site-header p { margin-top: 4px; }
+.guest-panel { grid-area: panel; display: flex; flex-direction: column; gap: 10px; background: var(--gold); }
+.guest-search { flex: none; height: 46px; margin: 0 20px; padding: 0 16px; border: 1.5px solid var(--print); border-radius: 23px; background: var(--paper); }
+.no-results { padding: 8px 20px; }
+.guest-list { flex: 1; min-height: 0; margin: 0; padding: 4px 20px 24px; overflow-y: auto; list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .guest-list .note { flex: none; padding: 12px 16px; background: var(--paper); cursor: pointer; box-shadow: 0 2px 5px #5a400040; transition: transform .2s, box-shadow .2s; }
-.guest-list .note:hover { transform: rotate(-.6deg) translateY(-1px); }
 .guest-list .note.selected { box-shadow: 0 0 0 3px var(--print); }
+@media (hover: hover) { .guest-list .note:hover { transform: rotate(-.6deg) translateY(-1px); } }
 
+/* Phones get one scrolling page: gold opening, map on its own card, then all places */
 @media (max-width: 760px) {
-  main { grid-template: minmax(0, 46%) minmax(0, 1fr) / minmax(0, 1fr); }
-  .guest-panel { padding: 14px 0 0 14px; gap: 8px; }
-  .guest-panel h1 { font-size: 28px; }
+  html { scroll-behavior: smooth; }
+  html, body { height: auto; }
+  body { background: var(--gold-pale); }
+  main { display: block; }
+  .site-nav { position: sticky; top: 0; z-index: 3; display: flex; justify-content: center; gap: 8px; background: var(--print); color: #fff; }
+  .site-nav a { display: flex; align-items: center; min-height: 48px; padding: 0 18px; color: inherit; text-decoration: none; }
+  .site-nav a:focus-visible { outline-color: var(--gold); outline-offset: -4px; }
+
+  .site-header { padding: 30px 20px 84px; text-align: center; }
+  .site-header .heart-icon { display: block; width: 44px; margin: 0 auto 6px; color: var(--ink); }
+  .site-header h1 { font-size: 38px; }
+  .site-header p { margin-top: 8px; }
+
+  /* Overlaps the gold opening like a card lying on top of it */
+  .stage { z-index: 1; height: auto; margin: -66px 12px 0; box-shadow: 0 8px 22px #5a400045; scroll-margin-top: 60px; }
+  .world { height: auto; aspect-ratio: 2 / 1; }
+  .map-tools { position: static; display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 4px 14px 12px; }
+  .map-hint { display: block; white-space: nowrap; }
+  .zoom-controls { flex: none; }
+
+  .guest-panel { padding-top: 18px; background: none; scroll-margin-top: 48px; }
+  .guest-search { margin: 0 12px; }
+  .guest-list { padding: 4px 12px calc(32px + env(safe-area-inset-bottom)); overflow: visible; }
+  .guest-list .note { scroll-margin: 60px 0 14px; }
   /* The map is small here, so its notes move to the top of the list instead of covering it. */
   .tooltip { display: none; }
   .guest-list .from-map { order: -1; }

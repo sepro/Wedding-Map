@@ -1,4 +1,4 @@
-import { button, element, noteContent } from './dom.js';
+import { button, element, placeContent } from './dom.js';
 
 export function zoomControls(getMap) {
   return element(
@@ -17,12 +17,12 @@ export function createTooltip(host) {
   host.append(tooltip);
 
   return {
-    show(suggestions, heart, canZoom) {
+    show(places, heart, canZoom) {
       tooltip.replaceChildren(
-        ...suggestions.map((suggestion) => element('article', 'note', ...noteContent(suggestion))),
+        ...places.map((place) => element('article', 'note', ...placeContent(place))),
       );
-      if (canZoom) tooltip.append(element('p', 'tooltip-hint', 'Click the heart to zoom in'));
-      tooltip.classList.toggle('many', suggestions.length > 3);
+      if (canZoom) tooltip.append(element('p', 'tooltip-hint', `${places.length} places close together, click the heart to zoom in`));
+      tooltip.classList.toggle('many', places.length > 3);
       tooltip.hidden = false;
       placeBeside(tooltip, heart, host);
     },
@@ -35,7 +35,7 @@ export function createTooltip(host) {
 function placeBeside(tooltip, heart, host) {
   const margin = 10;
   const area = host.getBoundingClientRect();
-  const pin = heart.querySelector('path').getBoundingClientRect();
+  const pin = heart.querySelector('.heart-front').getBoundingClientRect();
   const pinX = pin.left + pin.width / 2 - area.left;
   const { offsetWidth: width, offsetHeight: height } = tooltip;
   const left = Math.max(margin, Math.min(pinX - width / 2, area.width - width - margin));

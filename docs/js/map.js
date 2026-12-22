@@ -1,4 +1,4 @@
-import { destinationOf } from './data.js';
+import { HEART_SHAPE } from './dom.js';
 import { createFlight } from './flight.js';
 import { beat, popIn, prefersReducedMotion } from './motion.js';
 
@@ -8,19 +8,20 @@ const MAX_ZOOM = 14;
 // Hearts closer together than this (in screen pixels) are hard to hit separately.
 const MERGE_DISTANCE = 24;
 const COMFORTABLE_TARGET_RADIUS = 20;
-const HEART = 'M0,8 C-13,-1 -9,-11 -4,-10 C-1.5,-9.6 0,-7 0,-5.5 C0,-7 1.5,-9.6 4,-10 C9,-11 13,-1 0,8Z';
 // Longer than one beat, so a heart is not restarted while the plane is still above it.
 const BEAT_PAUSE_MS = 2500;
 const IDLE_BEAT_MS = 3500;
 
 /**
  * Draws the world with a heart per destination.
- * onSelect receives the suggestions under a heart plus the heart's node, onClear fires when the pointer leaves.
+ * A number on a heart is how many cards recommended that place. Places too close together to tell apart share
+ * a double heart with a plus until someone zooms in.
+ * onSelect receives the places under a heart plus the heart's node, onClear fires when the pointer leaves.
  */
-export function createMap(container, { suggestions, land, onSelect, onClear }) {
+export function createMap(container, { places, land, onSelect, onClear }) {
   const projection = d3.geoNaturalEarth1().fitExtent([[12, 12], [WIDTH - 12, HEIGHT - 12]], land);
   const project = ({ lat, lon }) => projection([lon, lat]);
-  const places = suggestions.map((suggestion) => ({ suggestion, point: project(suggestion.coordinates) }));
+  const pins = places.map((place) => ({ place, point: project(place.coordinates) }));
 
   const svg = d3.select(container).append('svg')
     .attr('class', 'world').attr('viewBox', `0 0 ${WIDTH} ${HEIGHT}`)
@@ -38,7 +39,7 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
   const heartLayer = world.append('g');
 
   let transform = d3.zoomIdentity;
-  let selectedIds = new Set();
+  let selectedPlaces = new Set();
   let hearts = heartLayer.selectAll('g');
 
   const pixelsPerUnit = () => (svg.node().getScreenCTM()?.a || 1) * transform.k;
@@ -46,15 +47,15 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
   function mergeNearby() {
     const clusters = [];
     const distance = MERGE_DISTANCE / pixelsPerUnit();
-    for (const { suggestion, point } of places) {
+    for (const { place, point } of pins) {
       const near = clusters.find((cluster) => Math.hypot(cluster.x - point[0], cluster.y - point[1]) < distance);
       if (near) {
-        near.members.push(suggestion);
+        near.members.push(place);
         near.points.push(point);
         near.x = d3.mean(near.points, (p) => p[0]);
         near.y = d3.mean(near.points, (p) => p[1]);
       } else {
-        clusters.push({ x: point[0], y: point[1], members: [suggestion], points: [point] });
+        clusters.push({ x: point[0], y: point[1], members: [place], points: [point] });
       }
     }
     // Invisible tap areas stop halfway to the next heart, so neighbours never block each other.
@@ -66,7 +67,14 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
     return clusters;
   }
 
-  const heartScale = ({ members }) => (members.length > 1 ? 1.45 : 1.1);
+  const holdsSeveral = ({ members }) => members.length > 1;
+  const symbolOn = ({ members: [place, ...others] }) => {
+    if (others.length) return '+';
+    return place.cardCount > 1 ? String(place.cardCount) : '';
+  };
+  const heartScale = (cluster) => (symbolOn(cluster) ? 1.45 : 1.1);
+  const describe = ({ members }) =>
+    members.map(({ destination, cardCount }) => `${destination} (${cardCount})`).join('; ');
 
   const canSplit = ({ points }) =>
     points.some((p) => Math.hypot(p[0] - points[0][0], p[1] - points[0][1]) > 0.5) && transform.k < MAX_ZOOM;
@@ -74,14 +82,14 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
   function drawHearts() {
     const unit = 1 / pixelsPerUnit();
     hearts = heartLayer.selectAll('g.heart')
-      .data(mergeNearby(), (cluster) => cluster.members.map(({ id }) => id).join('-'))
+      .data(mergeNearby(), (cluster) => cluster.members.map(({ destination }) => destination).join('|'))
       .join((enter) => {
         const heart = enter.append('g').attr('class', 'heart').attr('tabindex', 0).attr('role', 'button')
-          .attr('aria-label', ({ members }) => [...new Set(members.map(destinationOf))].join('; '));
+          .attr('aria-label', describe);
         heart.append('circle').attr('class', 'heart-target');
-        heart.append('path').attr('d', HEART);
-        heart.filter(({ members }) => members.length > 1)
-          .append('text').attr('y', 1.5).text(({ members }) => members.length);
+        heart.filter(holdsSeveral).append('path').attr('class', 'heart-behind').attr('d', HEART_SHAPE).attr('transform', 'translate(5,-3.5)');
+        heart.append('path').attr('class', 'heart-front').attr('d', HEART_SHAPE);
+        heart.filter(symbolOn).append('text').attr('y', 1.5).text(symbolOn);
         return heart
           .on('pointerenter', (event, cluster) => event.pointerType === 'mouse' && select(cluster, event.currentTarget))
           .on('pointerleave', (event) => event.pointerType === 'mouse' && onClear())
@@ -99,7 +107,7 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
     markSelected();
   }
 
-  const isSelected = ({ members }) => members.some(({ id }) => selectedIds.has(id));
+  const isSelected = ({ members }) => members.some((place) => selectedPlaces.has(place));
   const markSelected = () => hearts.classed('selected', isSelected);
 
   function select(cluster, node) {
@@ -109,8 +117,8 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
 
   function activate(event, cluster) {
     event.stopPropagation();
-    const alreadyOpen = cluster.members.every(({ id }) => selectedIds.has(id));
-    // A first tap on a phone only reveals the notes, a second one zooms in.
+    const alreadyOpen = cluster.members.every((place) => selectedPlaces.has(place));
+    // A first tap on a phone only reveals the suggestions, a second one zooms in.
     if (alreadyOpen && canSplit(cluster)) {
       onClear();
       flyTo([cluster.x, cluster.y], Math.min(MAX_ZOOM, transform.k * 3));
@@ -120,7 +128,7 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
   }
 
   function highlight(members) {
-    selectedIds = new Set(members.map(({ id }) => id));
+    selectedPlaces = new Set(members);
     markSelected();
   }
 
@@ -166,7 +174,7 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
 
   return {
     highlight,
-    heartFor: (id) => hearts.filter(({ members }) => members.some((member) => member.id === id)).node(),
+    heartFor: (place) => hearts.filter(({ members }) => members.includes(place)).node(),
     zoomBy: (factor) => animated(300).call(zoom.scaleBy, factor),
     reset: () => animated(500).call(zoom.transform, d3.zoomIdentity),
   };

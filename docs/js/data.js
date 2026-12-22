@@ -22,6 +22,17 @@ export async function loadLand() {
   return { type: 'MultiPolygon', coordinates: inhabited };
 }
 
-export const destinationOf = ({ place, country }) => [place, country].filter(Boolean).join(', ');
+const destinationOf = ({ place, country }) => [place, country].filter(Boolean).join(', ');
 
-export const guestsOf = ({ suggestedBy }) => suggestedBy.join(' & ');
+/** Combines all suggestions for the same destination into one place, sorted by name. */
+export function groupByPlace(suggestions) {
+  return d3.groups(suggestions, destinationOf)
+    .map(([destination, tips]) => ({
+      destination,
+      tips,
+      coordinates: tips[0].coordinates,
+      // One card is one recommendation, also when a couple signed it together.
+      cardCount: tips.length,
+    }))
+    .sort((a, b) => a.destination.localeCompare(b.destination));
+}
