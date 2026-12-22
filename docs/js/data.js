@@ -33,6 +33,7 @@ export function groupByPlace(suggestions) {
       coordinates: tips[0].coordinates,
       // One card is one recommendation, also when a couple signed it together.
       cardCount: tips.length,
+      visited: tips.some(({ visited }) => visited),
     }))
     .sort((a, b) => a.destination.localeCompare(b.destination));
 }

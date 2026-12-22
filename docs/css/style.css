@@ -50,6 +50,8 @@ main { flex: 1; min-height: 0; position: relative; }
 .heart text { fill: #fff; font: 700 11px var(--written); text-anchor: middle; pointer-events: none; }
 .stage { position: relative; height: 100%; overflow: hidden; background: var(--paper); }
 .zoom-controls { display: flex; gap: 6px; }
+.zoom-step { display: grid; place-items: center; width: 44px; padding: 0; }
+.line-icon { width: 24px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .map-tools { position: absolute; right: 16px; bottom: 16px; }
 .map-hint { display: none; }
 
@@ -58,6 +60,8 @@ main { flex: 1; min-height: 0; position: relative; }
 .note-place { font: 400 21px/1.25 var(--printed); }
 .note-must { color: var(--ink); font-size: 23px; line-height: 1.15; }
 .note-guest { font-size: 19px; }
+.note-visited { margin-left: 8px; color: #1f8a3b; }
+.note-visited .line-icon { width: 22px; vertical-align: -4px; stroke-width: 3.4; }
 .tip { display: flex; flex-direction: column; }
 .tip + .tip { margin-top: 7px; }
 .note-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; }

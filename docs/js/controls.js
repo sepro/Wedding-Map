@@ -1,10 +1,10 @@
-import { button, element, placeContent } from './dom.js';
+import { button, element, placeContent, zoomInIcon, zoomOutIcon } from './dom.js';
 
 export function zoomControls(getMap) {
   return element(
     'div', 'zoom-controls',
-    button('', '+', () => getMap().zoomBy(1.8), 'Zoom in'),
-    button('', '−', () => getMap().zoomBy(1 / 1.8), 'Zoom out'),
+    button('zoom-step', zoomInIcon(), () => getMap().zoomBy(1.8), 'Zoom in'),
+    button('zoom-step', zoomOutIcon(), () => getMap().zoomBy(1 / 1.8), 'Zoom out'),
     button('zoom-reset', 'Whole world', () => getMap().reset()),
   );
 }

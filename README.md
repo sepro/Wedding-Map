@@ -14,6 +14,8 @@ combined, so spell those the same way.
 `docs/images/` holds the favicon and the image shown when someone shares the link. That image and the descriptions in
 `docs/index.html` mention 30 places, update them when that number changes.
 
+Set `visited` to `true` to give a place a green checkmark.
+
 ## Run locally
 
 ```sh
