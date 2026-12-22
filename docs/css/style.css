@@ -12,6 +12,7 @@
   --tan: #bd9d62;
   --print: #1d1b17;
   --ink: #263a94;
+  --visited: #1f8a3b;
   --printed: Satisfy, "Segoe Script", cursive;
   --written: Caveat, "Segoe Print", cursive;
 }
@@ -43,8 +44,10 @@ main { flex: 1; min-height: 0; position: relative; }
 .plane-shadow { fill: #4a3500; opacity: .22; pointer-events: none; }
 .heart { cursor: pointer; outline: none; }
 .heart path { fill: var(--ink); stroke: #fff; stroke-width: 1.4; }
+/* Before the selected state, which should win */
+.heart.visited path, .heart.partly-visited .heart-behind { fill: var(--visited); }
 .heart-front { transition: transform .15s; }
-.heart:hover .heart-front, .heart.selected .heart-front { fill: #c2182f; transform: scale(1.25); }
+.heart:hover .heart-front, .heart.selected .heart-front, .heart.visited:hover .heart-front { fill: #c2182f; transform: scale(1.25); }
 .heart:focus-visible .heart-target { stroke: var(--ink); stroke-width: 2; }
 .heart-target { fill: transparent; }
 .heart text { fill: #fff; font: 700 11px var(--written); text-anchor: middle; pointer-events: none; }
@@ -60,7 +63,7 @@ main { flex: 1; min-height: 0; position: relative; }
 .note-place { font: 400 21px/1.25 var(--printed); }
 .note-must { color: var(--ink); font-size: 23px; line-height: 1.15; }
 .note-guest { font-size: 19px; }
-.note-visited { margin-left: 8px; color: #1f8a3b; }
+.note-visited { margin-left: 8px; color: var(--visited); }
 .note-visited .line-icon { width: 22px; vertical-align: -4px; stroke-width: 3.4; }
 .tip { display: flex; flex-direction: column; }
 .tip + .tip { margin-top: 7px; }

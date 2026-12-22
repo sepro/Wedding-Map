@@ -15,7 +15,8 @@ const IDLE_BEAT_MS = 3500;
 /**
  * Draws the world with a heart per destination.
  * A number on a heart is how many cards recommended that place. Places too close together to tell apart share
- * a double heart with a plus until someone zooms in.
+ * a double heart with a plus until someone zooms in. Visited places are green, and so is the rear heart of a
+ * double one when only some of its places were visited.
  * onSelect receives the places under a heart plus the heart's node, onClear fires when the pointer leaves.
  */
 export function createMap(container, { places, land, onSelect, onClear }) {
@@ -74,7 +75,7 @@ export function createMap(container, { places, land, onSelect, onClear }) {
   };
   const heartScale = (cluster) => (symbolOn(cluster) ? 1.45 : 1.1);
   const describe = ({ members }) =>
-    members.map(({ destination, cardCount }) => `${destination} (${cardCount})`).join('; ');
+    members.map(({ destination, cardCount, visited }) => `${destination} (${cardCount}${visited ? ', visited' : ''})`).join('; ');
 
   const canSplit = ({ points }) =>
     points.some((p) => Math.hypot(p[0] - points[0][0], p[1] - points[0][1]) > 0.5) && transform.k < MAX_ZOOM;
@@ -84,7 +85,9 @@ export function createMap(container, { places, land, onSelect, onClear }) {
     hearts = heartLayer.selectAll('g.heart')
       .data(mergeNearby(), (cluster) => cluster.members.map(({ destination }) => destination).join('|'))
       .join((enter) => {
-        const heart = enter.append('g').attr('class', 'heart').attr('tabindex', 0).attr('role', 'button')
+        const heart = enter.append('g').attr('class', 'heart')
+          .classed('visited', ({ members }) => members.every(({ visited }) => visited))
+          .classed('partly-visited', ({ members }) => members.some(({ visited }) => visited)).attr('tabindex', 0).attr('role', 'button')
           .attr('aria-label', describe);
         heart.append('circle').attr('class', 'heart-target');
         heart.filter(holdsSeveral).append('path').attr('class', 'heart-behind').attr('d', HEART_SHAPE).attr('transform', 'translate(5,-3.5)');
