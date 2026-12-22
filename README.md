@@ -5,6 +5,7 @@ An interactive world map of the honeymoon suggestions our wedding guests wrote o
 - `docs/`: the website, plain HTML, CSS and JavaScript without a build step
 - `docs/data/suggestions.json`: all suggestions, this is the only file to edit when a detail changes
 - `docs/js/guestbook.js`: the page itself, a map linked to the list of suggestions
+- `docs/js/flight.js`: the dotted route and the plane, with its timing at the top of the file
 - `data/card-photos/`: photos of the cards, with surnames covered
 
 ## Run locally

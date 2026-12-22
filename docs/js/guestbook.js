@@ -1,7 +1,10 @@
 import { destinationOf } from './data.js';
 import { element, noteContent } from './dom.js';
 import { createMap } from './map.js';
+import { slideIn } from './motion.js';
 import { createTooltip, zoomControls } from './controls.js';
+
+const ROWS_IN_VIEW = 10;
 
 /** Map and a readable list of all cards side by side, linked in both directions. */
 export function mountGuestbook(site, { suggestions, land }) {
@@ -66,6 +69,7 @@ export function mountGuestbook(site, { suggestions, land }) {
       }),
   );
   list.append(...rows.values());
+  [...rows.values()].slice(0, ROWS_IN_VIEW).forEach((row, index) => slideIn(row, 200 + index * 70));
 
   search.addEventListener('input', () => {
     const wanted = search.value.trim().toLowerCase();

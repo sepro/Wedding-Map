@@ -1,4 +1,6 @@
 import { destinationOf } from './data.js';
+import { createFlight } from './flight.js';
+import { beat, popIn, prefersReducedMotion } from './motion.js';
 
 const WIDTH = 1000;
 const HEIGHT = 500;
@@ -7,11 +9,9 @@ const MAX_ZOOM = 14;
 const MERGE_DISTANCE = 24;
 const COMFORTABLE_TARGET_RADIUS = 20;
 const HEART = 'M0,8 C-13,-1 -9,-11 -4,-10 C-1.5,-9.6 0,-7 0,-5.5 C0,-7 1.5,-9.6 4,-10 C9,-11 13,-1 0,8Z';
-const PLANE =
-  'M14,0 C14,-1.6 11,-2 8,-2 L4,-2 L-2,-13 L-4.5,-13 L-1.5,-2 L-8,-1.7 L-11,-5.5 L-13,-5.5 L-11.5,0 ' +
-  'L-13,5.5 L-11,5.5 L-8,1.7 L-1.5,2 L-4.5,13 L-2,13 L4,2 L8,2 C11,2 14,1.6 14,0Z';
-
-const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Longer than one beat, so a heart is not restarted while the plane is still above it.
+const BEAT_PAUSE_MS = 2500;
+const IDLE_BEAT_MS = 3500;
 
 /**
  * Draws the world with a heart per destination.
@@ -34,7 +34,7 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
 
   const world = svg.append('g');
   world.append('path').attr('class', 'land').attr('fill', `url(#${goldId})`).attr('d', d3.geoPath(projection)(land));
-  drawCardFlight(world, projection);
+  createFlight(world, projection, { onFly: beatHeartsBelow });
   const heartLayer = world.append('g');
 
   let transform = d3.zoomIdentity;
@@ -146,8 +146,23 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
     animated(duration).call(zoom.transform, target);
   }
 
+  const lastBeats = new WeakMap();
+
+  function beatOnce(node) {
+    const now = performance.now();
+    if (now - (lastBeats.get(node) ?? -Infinity) < BEAT_PAUSE_MS) return;
+    lastBeats.set(node, now);
+    beat(node);
+  }
+  function beatHeartsBelow([x, y]) {
+    hearts.filter((cluster) => Math.hypot(cluster.x - x, cluster.y - y) < COMFORTABLE_TARGET_RADIUS / pixelsPerUnit())
+      .each(function beatBelow() { beatOnce(this); });
+  }
+
   new ResizeObserver(drawHearts).observe(container);
   drawHearts();
+  hearts.each(function appear({ x }) { popIn(this, 300 + x * 1.4); });
+  d3.interval(() => beatOnce(d3.shuffle(hearts.nodes())[0]), IDLE_BEAT_MS);
 
   return {
     highlight,
@@ -155,25 +170,4 @@ export function createMap(container, { suggestions, land, onSelect, onClear }) {
     zoomBy: (factor) => animated(300).call(zoom.scaleBy, factor),
     reset: () => animated(500).call(zoom.transform, d3.zoomIdentity),
   };
-}
-
-/** The dotted route with a heart in the Atlantic that is printed on every card. */
-function drawCardFlight(world, projection) {
-  const at = (lon, lat) => projection([lon, lat]).map((n) => n.toFixed(1)).join(',');
-  const route = [
-    `M${at(-80, -6)}`,
-    `C${at(-72, 2)} ${at(-64, 13)} ${at(-73, 13)}`,
-    `C${at(-84, 12)} ${at(-70, -6)} ${at(-50, 0)}`,
-    `C${at(-40, 3)} ${at(-34, 9)} ${at(-31, 16)}`,
-    `C${at(-46, 17)} ${at(-58, 27)} ${at(-50, 34)}`,
-    `C${at(-46, 38)} ${at(-40, 36)} ${at(-39, 31)}`,
-    `C${at(-37, 39)} ${at(-26, 41)} ${at(-24, 33)}`,
-    `C${at(-22, 27)} ${at(-27, 20)} ${at(-31, 16)}`,
-    `C${at(-24, 25)} ${at(-10, 38)} ${at(-1, 33)}`,
-    `C${at(5, 28)} ${at(-4, 22)} ${at(-9, 28)}`,
-    `C${at(-15, 38)} ${at(-14, 54)} ${at(26, 60)}`,
-  ].join(' ');
-  world.append('path').attr('class', 'route').attr('d', route);
-  const [x, y] = projection([31, 60.5]);
-  world.append('path').attr('class', 'plane').attr('d', PLANE).attr('transform', `translate(${x},${y}) rotate(-6) scale(1.1)`);
 }
